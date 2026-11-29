@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Houston Shelter Supply Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background-color: #f4f7f9; color: #1e293b; line-height: 1.6; }
+    .navbar { background: #134e4a; color: white; padding: 16px 30px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 20px; font-weight: bold; }
+    .nav-links a { color: #ccfbf1; text-decoration: none; margin-left: 20px; font-size: 15px; }
+    .hero { background: #0f766e; color: white; text-align: center; padding: 45px 20px; }
+    .hero h1 { max-width: 700px; margin: 0 auto 10px; font-size: 28px; }
+    .impact-banner { background: #ccfbf1; color: #134e4a; text-align: center; padding: 12px; font-weight: bold; font-size: 16px; }
+    main, .admin-box, .mission { max-width: 920px; margin: 30px auto; padding: 0 20px; }
+    .filter-bar { background: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    select, input { padding: 10px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .card { background: white; padding: 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 6px solid #0f766e; transition: transform 0.15s ease; }
+    .card:hover { transform: translateY(-3px); }
+    .card.critical { border-top-color: #dc2626; }
+    .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; margin-bottom: 10px; }
+    .red { background: #fee2e2; color: #991b1b; }
+    .yellow { background: #fef3c7; color: #92400e; }
+    .green { background: #dcfce7; color: #166534; }
+    .shelter-name { color: #475569; font-size: 14px; margin: 6px 0 12px; }
+    .progress-bg { background: #e2e8f0; height: 10px; border-radius: 99px; margin: 10px 0 14px; overflow: hidden; }
+    .progress-fill { background: #0f766e; height: 100%; transition: width 0.3s ease; }
+    button { width: 100%; background: #0f766e; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #115e59; }
+    .admin-box, .mission { background: white; padding: 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .subtext { color: #64748b; margin-bottom: 16px; font-size: 14px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .mission { text-align: center; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">🐾 Houston Shelter Supply Hub</div>
+    <div class="nav-links">
+      <a href="#needs">Urgent Needs</a>
+      <a href="#add-item">+ Add Supply Need</a>
+      <a href="#about">Our Mission</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Stop Guessing. Donate What Local Shelters Actually Need Today.</h1>
+    <p>Real-time supply tracking for local animal rescues so zero donations go to waste.</p>
+  </section>
+
+  <div class="impact-banner">
+    🎉 Total Community Items Pledged Today: <span id="totalPledged">14</span>
+  </div>
+
+  <main id="needs">
+    <div class="filter-bar">
+      <label for="shelterFilter"><strong>Filter by Shelter:</strong></label>
+      <select id="shelterFilter" onchange="filterSupplies()">
+        <option value="all">All Partner Shelters</option>
+        <option value="shelter1">Partner Shelter 1</option>
+        <option value="shelter2">Partner Shelter 2</option>
+        <option value="shelter3">Partner Shelter 3</option>
+      </select>
+      <input type="text" id="searchBox" onkeyup="filterSupplies()" placeholder="🔍 Search items (e.g. litter, crates)...">
+    </div>
+
+    <div class="grid" id="supplyGrid">
+      <div class="card critical" data-shelter="shelter1">
+        <span class="badge red" id="badge-1">CRITICAL NEED</span>
+        <h2>Kitten Milk Replacer (KMR)</h2>
+        <p class="shelter-name">📍 Partner Shelter 1</p>
+        <p>Still Needed: <strong><span id="count-1">8</span> of <span id="total-1">12</span> cans</strong></p>
+        <div class="progress-bg"><div class="progress-fill" id="bar-1" style="width: 33%;"></div></div>
+        <button onclick="pledge(1, 'Kitten Milk Replacer')">Pledge 1 Can</button>
+      </div>
+
+      <div class="card critical" data-shelter="shelter2">
+        <span class="badge red" id="badge-2">CRITICAL NEED</span>
+        <h2>Large Heavy-Duty Dog Crates</h2>
+        <p class="shelter-name">📍 Partner Shelter 2</p>
+        <p>Still Needed: <strong><span id="count-2">4</span> of <span id="total-2">5</span> crates</strong></p>
+        <div class="progress-bg"><div class="progress-fill" id="bar-2" style="width: 20%;"></div></div>
+        <button onclick="pledge(2, 'Large Dog Crate')">Pledge 1 Crate</button>
+      </div>
+
+      <div class="card low" data-shelter="shelter3">
+        <span class="badge yellow" id="badge-3">RUNNING LOW</span>
+        <h2>Unscented Clumping Cat Litter</h2>
+        <p class="shelter-name">📍 Partner Shelter 3</p>
+        <p>Still Needed: <strong><span id="count-3">9</span> of <span id="total-3">18</span> boxes</strong></p>
+        <div class="progress-bg"><div class="progress-fill" id="bar-3" style="width: 50%;"></div></div>
+        <button onclick="pledge(3, 'Cat Litter')">Pledge 1 Box</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="add-item" class="admin-box">
+    <h2>➕ Shelter Admin: Post a New Supply Need</h2>
+    <p class="subtext">Add a new urgent item directly to the live board:</p>
+    <div class="form-row">
+      <input type="text" id="newItemName" placeholder="Item name (e.g., Puppy Pads)">
+      <select id="newShelter">
+        <option value="shelter1">Partner Shelter 1</option>
+        <option value="shelter2">Partner Shelter 2</option>
+        <option value="shelter3">Partner Shelter 3</option>
+      </select>
+      <select id="newUrgency">
+        <option value="critical">CRITICAL NEED</option>
+        <option value="low">RUNNING LOW</option>
+      </select>
+      <input type="number" id="newQty" placeholder="Quantity needed" min="1" value="10">
+      <button onclick="addNewSupply()">Post Item to Board</button>
+    </div>
+  </section>
+
+  <section id="about" class="mission">
+    <h2>Why This Exists</h2>
+    <p>Built by a Houston 8th grader to connect generous neighbors directly with local shelter supply shortages—reducing waste and saving shelter budgets for medical care.</p>
+  </section>
+
+  <script>
+    let nextId = 4;
+    let totalCommunityPledges = 14;
+
+    function pledge(id, itemName) {
+      let countEl = document.getElementById("count-" + id);
+      let totalEl = document.getElementById("total-" + id);
+      let barEl = document.getElementById("bar-" + id);
+      let badgeEl = document.getElementById("badge-" + id);
+
+      let remaining = parseInt(countEl.innerText);
+      let total = parseInt(totalEl.innerText);
+
+      if (remaining > 0) {
+        remaining = remaining - 1;
+        countEl.innerText = remaining;
+        totalCommunityPledges++;
+        document.getElementById("totalPledged").innerText = totalCommunityPledges;
+
+        let percent = Math.round(((total - remaining) / total) * 100);
+        barEl.style.width = percent + "%";
+
+        if (remaining === 0) {
+          badgeEl.className = "badge green";
+          badgeEl.innerText = "✅ GOAL FULFILLED";
+        }
+      } else {
+        alert("🎉 Goal 100% fulfilled for " + itemName + "!");
+      }
+    }
+
+    function filterSupplies() {
+      let selected = document.getElementById("shelterFilter").value;
+      let searchText = document.getElementById("searchBox").value.toLowerCase();
+      let cards = document.querySelectorAll(".card");
+
+      cards.forEach(function(card) {
+        let matchesShelter = (selected === "all" || card.getAttribute("data-shelter") === selected);
+        let matchesSearch = card.innerText.toLowerCase().includes(searchText);
+        card.style.display = (matchesShelter && matchesSearch) ? "block" : "none";
+      });
+    }
+
+    function addNewSupply() {
+      let name = document.getElementById("newItemName").value.trim();
+      let shelterSelect = document.getElementById("newShelter");
+      let shelterCode = shelterSelect.value;
+      let shelterLabel = shelterSelect.options[shelterSelect.selectedIndex].text;
+      let urgency = document.getElementById("newUrgency").value;
+      let qty = parseInt(document.getElementById("newQty").value);
+
+      if (!name || isNaN(qty) || qty < 1) {
+        alert("Please enter an item name and a valid quantity!");
+        return;
+      }
+
+      let badgeClass = urgency === "critical" ? "red" : "yellow";
+      let badgeText = urgency === "critical" ? "CRITICAL NEED" : "RUNNING LOW";
+
+      let newCard = document.createElement("div");
+      newCard.className = "card " + urgency;
+      newCard.setAttribute("data-shelter", shelterCode);
+
+      newCard.innerHTML = `
+        <span class="badge ${badgeClass}" id="badge-${nextId}">${badgeText}</span>
+        <h2>${name}</h2>
+        <p class="shelter-name">📍 ${shelterLabel}</p>
+        <p>Still Needed: <strong><span id="count-${nextId}">${qty}</span> of <span id="total-${nextId}">${qty}</span> items</strong></p>
+        <div class="progress-bg"><div class="progress-fill" id="bar-${nextId}" style="width: 0%;"></div></div>
+        <button onclick="pledge(${nextId}, '${name}')">Pledge 1 Item</button>
+      `;
+
+      document.getElementById("supplyGrid").appendChild(newCard);
+      nextId++;
+      document.getElementById("newItemName").value = "";
+    }
+  </script>
+</body>
+</html>
